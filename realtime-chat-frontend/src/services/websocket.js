@@ -4,6 +4,7 @@ import { Client } from "@stomp/stompjs";
 let stompClient = null;
 let connectionCallback = null;
 let errorCallback = null;
+let typingCallback = null;
 let currentUser = null;
 let subscribed = false;
 
@@ -18,9 +19,10 @@ function getWebSocketUrl() {
   return `${protocol}//${host}/ws`;
 }
 
-export const connectWebSocket = (username, onMessageReceived, onError) => {
+export const connectWebSocket = (username, onMessageReceived, onTypingReceived, onError) => {
   currentUser = username;
   connectionCallback = onMessageReceived;
+  typingCallback = onTypingReceived;
   errorCallback = onError;
   subscribed = false;
 
@@ -44,8 +46,10 @@ export const connectWebSocket = (username, onMessageReceived, onError) => {
           try {
             const body = JSON.parse(message.body);
             console.log("📬 Message:", body);
-            if (connectionCallback) {
-              connectionCallback(body);
+            if (body.type === "TYPING") {
+              if (typingCallback) typingCallback(body.sender);
+            } else {
+              if (connectionCallback) connectionCallback(body);
             }
           } catch (e) {
             console.error("❌ Parse error:", e);
@@ -103,6 +107,19 @@ export const sendMessage = (sender, content) => {
     });
   } catch (error) {
     console.error("❌ Send error:", error);
+  }
+};
+
+export const sendTypingEvent = (sender) => {
+  if (!stompClient?.connected || !subscribed) return;
+
+  try {
+    stompClient.publish({
+      destination: "/app/typing",
+      body: JSON.stringify({ sender, content: "", type: "TYPING" }),
+    });
+  } catch (error) {
+    console.error("❌ Typing send error:", error);
   }
 };
 

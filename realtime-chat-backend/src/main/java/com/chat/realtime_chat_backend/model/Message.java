@@ -4,8 +4,9 @@ public class Message {
 
     private String sender;
     private String content;
-    private String type;   // NEW FIELD
-    private long timestamp;  // Message timestamp
+    private String type;
+    private long timestamp;
+    private java.util.Set<String> activeUsers;
 
     public Message() {}
 
@@ -27,5 +28,8 @@ public class Message {
 
     public long getTimestamp() { return timestamp; }
     public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+
+    public java.util.Set<String> getActiveUsers() { return activeUsers; }
+    public void setActiveUsers(java.util.Set<String> activeUsers) { this.activeUsers = activeUsers; }
 }
 
